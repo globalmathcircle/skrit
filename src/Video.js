@@ -85,7 +85,13 @@ export const Video = ({ videoRef, videoReady, ts, currentTime, setScrollSynced, 
           }
           //console.log('current time', e.target.currentTime);
           setCurrentTime(e.target.currentTime)
-        }} controls='on' playsInline={true} style={{ width: '100%', height: '100%' }} src={videoUrl} />
+        }}
+        controls
+        controlsList="noplaybackrate"
+        playsInline
+        style={{ width: '100%', height: '100%' }}
+        src={videoUrl}
+      />
     </div>
 
   </div>
