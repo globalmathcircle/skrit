@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
-import { isDarkMode } from "./utils";
+import { useEffect, useState } from "react";
+
+const PLAYBACK_RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 4.5, 5];
 
 const VIDEO_ERRORS = {
   1: 'MEDIA_ERR_ABORTED',
@@ -17,6 +18,7 @@ const VIDEO_ERRORS = {
 
 export const Video = ({ videoRef, videoReady, ts, currentTime, setScrollSynced, setCurrentTime, setVideoReady, videoUrl, title }) => {
   const [error, setError] = useState(false);
+  const [playbackRate, setPlaybackRate] = useState(1);
   useEffect(() => {
     if (videoReady && ts && parseFloat(ts)) {
       const fts = parseFloat(ts);
@@ -27,7 +29,24 @@ export const Video = ({ videoRef, videoReady, ts, currentTime, setScrollSynced, 
   }, [videoReady, videoRef])
 
   return <div style={{ display: 'flex', background: 'black', color: 'white', overflow: 'hidden', flexDirection: 'column', position: 'relative' }}>
-    <div style={{ display: 'flex', padding: '20px', boxSizing: 'border-box' }}>{title}</div>
+    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px 16px', padding: '12px 20px' }}>
+      <span style={{ flex: '1', minWidth: 0, overflowWrap: 'anywhere' }}>{title}</span>
+      <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        Playback speed
+        <select
+          value={playbackRate}
+          style={{ colorScheme: 'dark', font: 'inherit' }}
+          onChange={(event) => {
+            const video = videoRef.current;
+            video.playbackRate = Number(event.target.value);
+            video.defaultPlaybackRate = video.playbackRate;
+            setPlaybackRate(video.playbackRate);
+          }}
+        >
+          {PLAYBACK_RATES.map(rate => <option key={rate} value={rate}>{rate}×</option>)}
+        </select>
+      </label>
+    </div>
     {
       error ?
         <div style={{ width: '100%', height: '30px', flex: 1, display: 'flex', alignItems: 'center', background: 'black', zIndex: 1, position: 'absolute', justifyContent: 'center', overflow: 'hidden', opacity: 0.6 }}>
@@ -58,6 +77,7 @@ export const Video = ({ videoRef, videoReady, ts, currentTime, setScrollSynced, 
           console.log('>>> reloading video');
           videoRef.current.load();
         }} ref={videoRef}
+        onRateChange={(event) => setPlaybackRate(event.currentTarget.playbackRate)}
         onTimeUpdate={(e) => {
           const delta = Math.abs(e.target.currentTime - currentTime);
           if (delta > 3) { // manual seek in video
