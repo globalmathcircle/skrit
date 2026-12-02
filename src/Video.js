@@ -87,7 +87,8 @@ export const Video = ({ videoRef, videoReady, ts, currentTime, setScrollSynced, 
           setCurrentTime(e.target.currentTime)
         }}
         controls
-        controlsList="noplaybackrate"
+        controlsList="noplaybackrate nodownload noremoteplayback"
+        disablePictureInPicture
         playsInline
         style={{ width: '100%', height: '100%' }}
         src={videoUrl}
