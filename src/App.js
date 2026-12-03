@@ -145,7 +145,11 @@ function App() {
           return null;
         }
         const [id, time, fullText] = parts;
-        const [name, text] = fullText.match(':') ? fullText.split(':') : ['', fullText]
+        // Zoom includes a trailing :3 emoticon in the speaker label.
+        const nameWithEmoticon = fullText.match(/^([^:]+ :3):( .*)$/);
+        const [name, text] = nameWithEmoticon
+          ? nameWithEmoticon.slice(1)
+          : (fullText.match(':') ? fullText.split(':') : ['', fullText]);
         const [startTs, endTs] = time.split(' --> ');
         return {
           id,
