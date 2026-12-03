@@ -145,11 +145,11 @@ function App() {
           return null;
         }
         const [id, time, fullText] = parts;
-        // Zoom includes a trailing :3 emoticon in the speaker label.
-        const nameWithEmoticon = fullText.match(/^([^:]+ :3):( .*)$/);
-        const [name, text] = nameWithEmoticon
-          ? nameWithEmoticon.slice(1)
-          : (fullText.match(':') ? fullText.split(':') : ['', fullText]);
+        // Zoom separates the speaker label and caption with a colon and a space.
+        const separator = fullText.indexOf(': ');
+        const [name, text] = separator === -1
+          ? (fullText.includes(':') ? fullText.split(':') : ['', fullText])
+          : [fullText.slice(0, separator), fullText.slice(separator + 1)];
         const [startTs, endTs] = time.split(' --> ');
         return {
           id,
